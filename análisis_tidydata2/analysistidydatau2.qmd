@@ -1,0 +1,1244 @@
+---
+title: ""
+author: ""
+format:
+  html:
+    toc: true
+    toc-expand: true
+    toc-depth: 4
+    toc-location: left
+    number-sections: true
+    self-contained: true
+    code-fold: true
+    output-file: "ESM"
+editor_options: 
+  chunk_output_type: console
+execute: 
+  warning: false
+  message: false
+  echo: true
+---
+
+# Project Setup
+
+```{r}
+#| label:  setup
+
+source('https://inkaverse.com/setup.r')
+```
+
+# Data import
+
+```{r}
+gs <- "https://docs.google.com/spreadsheets/d/15x-hrODQgPY1b2qL0YadYLOTZEA5GU9OAx0VkCWv5h8/edit?gid=342099482#gid=342099482" %>% 
+  as_sheets_id()
+
+dt <- gs %>% 
+  range_read(ss = .,sheet = "dt")
+```
+#modelo estadistico 
+$$nbr_30 = u + T + e$$
+```{r}
+#Análisis de varianza
+
+str(dt)
+
+modelo30 <- aov(nbr_30 ~ tt, data = dt)
+anova(modelo30)
+```
+
+
+```{r}
+dt$tbr_30 <- as.numeric(dt$tbr_30)
+dt$tbr_45 <- as.numeric(dt$tbr_45)
+dt$tbr_60 <- as.numeric(dt$tbr_60)
+dt$tbr_75 <- as.numeric(dt$tbr_75)
+str(dt)
+```
+
+#comparación de medias
+
+```{r}
+library(emmeans)
+
+mc <- emmeans(modelo30, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+
+```
+
+#Gráfico modelo30
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo30, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.20,
+    fill = "#9ACD32",
+    color = "#9ACD32",
+    linewidth = 0.4
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Número de brotes (30 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "nbr_30.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#Modelo45
+
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo45 <- aov(nbr_45 ~ tt, data = dt)
+anova(modelo45)
+```
+#comparación de medias
+
+```{r}
+library(emmeans)
+
+mc <- emmeans(modelo45, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+#grafico modelo 
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo45, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#9ACD32",
+    color = "#9ACD32",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Número de brotes (45 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "nbr_45.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#modelo60
+
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo60 <- aov(nbr_60 ~ tt, data = dt)
+anova(modelo60)
+```
+
+```{r}
+mc <- emmeans(modelo45, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo60, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#9ACD32",
+    color = "#9ACD32",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Número de brotes (60 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "nbr_60.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#modelo75
+
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo75 <- aov(nbr_75 ~ tt, data = dt)
+anova(modelo75)
+```
+
+```{r}
+mc <- emmeans(modelo75, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo75, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#9ACD32",
+    color = "#9ACD32",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Número de brotes (75 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "nbr_75.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+
+#analisis de la variable tbr(tamaño de brotes )
+#tbr30
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo30 <- aov(tbr_30 ~ tt, data = dt)
+anova(modelo30)
+```
+
+```{r}
+mc <- emmeans(modelo30, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo30, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#6E8B3D",
+    color = "#6E8B3D",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Tamaño de brotes (cm) 30 días"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "tbr_30.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#tbr45
+
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo45 <- aov(tbr_45 ~ tt, data = dt)
+anova(modelo45)
+```
+
+```{r}
+mc <- emmeans(modelo45, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo45, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#6E8B3D",
+    color = "#6E8B3D",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Tamaño de brotes (cm) 45 días"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "tbr_45.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#tbr60
+
+```{r}
+#Análisis de varianza
+
+str(dt)
+library(agricolae)
+modelo60 <- aov(tbr_60 ~ tt, data = dt)
+anova(modelo60)
+```
+
+```{r}
+mc <- emmeans(modelo60, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo60, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#6E8B3D",
+    color = "#6E8B3D",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Tamaño de brotes (cm) 60 días"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "tbr_60.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#tbr75
+
+```{r}
+str(dt)
+library(agricolae)
+modelo75 <- aov(tbr_75 ~ tt, data = dt)
+anova(modelo75)
+```
+
+```{r}
+mc <- emmeans(modelo75, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo75, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#6E8B3D",
+    color = "#6E8B3D",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "Tamaño de brotes (cm) 60 días"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "tbr_75.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#porcentaje de prendimiento 
+#pp30
+
+```{r}
+str(dt)
+library(agricolae)
+modelo30 <- aov( pp_30 ~ tt, data = dt)
+anova(modelo30)
+```
+
+```{r}
+mc <- emmeans(modelo30, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo30, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#43CD80",
+    color = "#43CD80",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "% prendimiento (30 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "pp_30.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#pp45
+
+```{r}
+str(dt)
+library(agricolae)
+modelo45 <- aov( pp_45 ~ tt, data = dt)
+anova(modelo45)
+```
+
+```{r}
+mc <- emmeans(modelo45, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo45, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#43CD80",
+    color = "#43CD80",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "% prendimiento (45 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "pp_45.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#pp60
+
+```{r}
+str(dt)
+library(agricolae)
+modelo60 <- aov( pp_60 ~ tt, data = dt)
+anova(modelo60)
+```
+
+```{r}
+mc <- emmeans(modelo60, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo60, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#43CD80",
+    color = "#43CD80",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "% de prendimiento (60 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "pp_60.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+#pp75
+```{r}
+str(dt)
+library(agricolae)
+modelo75 <- aov( pp_75 ~ tt, data = dt)
+anova(modelo75)
+```
+
+```{r}
+mc <- emmeans(modelo75, ~ tt) %>% cld(., adjust = "tukey", Letters = letters) %>% tibble()
+mc
+str(mc)
+```
+
+```{r}
+library(emmeans)
+library(ggplot2)
+
+# Medias estimadas
+mc <- emmeans(modelo75, ~ tt)
+
+# Convertir a data.frame
+medias <- as.data.frame(mc)
+
+ggplot(medias, aes(x = tt, y = emmean)) +
+
+  # Barras
+  geom_col(
+    width = 0.40,
+    fill = "#43CD80",
+    color = "#43CD80",
+    linewidth = 0.6
+  ) +
+
+  # Barras de error
+  geom_errorbar(
+    aes(ymin = lower.CL,
+        ymax = upper.CL),
+    width = 0.08,
+    linewidth = 0.8
+  ) +
+
+  # Etiquetas de medias
+  geom_label(
+    aes(label = sprintf("%.2f", emmean)),
+    fill = "white",
+    color = "black",
+    linewidth = 0.25,
+    size = 4,
+    fontface = "bold",
+    vjust = -0.5
+  ) +
+
+  labs(
+    x = "Tratamientos",
+    y = "% prendimiento (75 días)"
+  ) +
+
+  expand_limits(y = max(medias$upper.CL) + 2) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    axis.line = element_line(
+      linewidth = 0.8
+    ),
+
+    axis.ticks = element_line(
+      linewidth = 0.8
+    ),
+
+    plot.margin = margin(
+      t = 10,
+      r = 10,
+      b = 10,
+      l = 10
+    )
+  )
+ggsave(
+  "pp_75.jpg",
+  width = 18,
+  height = 12,
+  units = "cm",
+  dpi = 300)
+```
+
+
+
+
+
